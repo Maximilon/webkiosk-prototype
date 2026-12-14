@@ -9,16 +9,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
     <style>
-      /* iPayroll WebKiosk prototype v7 — styles.
-         Laid out as the CSS files of a traditional site would be, in cascade order:
-         tokens → base → layout → components → screens → states. See README.md. */
-
-      /* ==========================================================================
-         css/tokens.css
-         Design tokens. Values are the Figma "iPayroll styleguide styles" variables (named in comments).
-         ========================================================================== */
-      /* values from the Figma file's "iPayroll styleguide styles" collection (semantic variable in comments).
-         Prototype names are kept so the CSS below doesn't change; only the values are re-pointed. */
+    
       :root {
         --brand-600: #d95200;  /* orange/500 · semantic/text/brand, bg/accent-strong, icon/active */
         --brand-500: #ff6c0e;  /* orange/400 · semantic/bg/accent, border/focus */
@@ -77,8 +68,6 @@
         border: 10px solid #14161a; overflow: hidden; position: relative;
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35); box-sizing: content-box;
       }
-      /* My account › Display › Phone frame off: just the 390×844 screen, no black bezel / rounding / shadow */
-      .phone.no-frame { border: 0; border-radius: 0; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12); }
       .screen { position: absolute; inset: 0; display: flex; flex-direction: column; background: var(--surface); }
       @media (max-width: 480px) {
         body { padding: 0; display: block; }
@@ -242,6 +231,7 @@
       .btn.primary { background: var(--ink-900); color: #fff; }
       .btn.primary:disabled { background: var(--soft-2); color: var(--ink-300); cursor: default; }
       .btn.secondary { background: var(--soft); color: var(--ink-900); }
+      .btn.tertiary { background: transparent; color: var(--ink-900); box-shadow: inset 0 0 0 1.5px currentColor; } /* stroked in the label colour, no fill */
       .btn.danger { background: var(--danger-500); color: #fff; }
       .btn.ghost-danger { color: var(--danger-500); height: 44px; }
       .btn.sm { height: 40px; font-size: 14px; width: auto; padding: 0 18px; }
@@ -250,13 +240,10 @@
       .link { color: var(--link-500); font-weight: 600; font-size: 15px; }
       .muted { color: var(--ink-500); } .small { font-size: 13px; } .center { text-align: center; }
       /* text + icon header action (Pay history "Select") */
-      /* grey fill, dark label + icon (same as the Home pills); the slate and outline versions were tried and replaced */
+      /* light grey variant: soft fill, dark label, same as .btn.secondary and the Home pill buttons (was slate fill, white label) */
       .btn-chip { height: 40px; padding: 0 16px; border-radius: var(--r-pill); background: var(--soft); color: var(--ink-900); border: 0; display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 15px; flex: none; }
       .btn-chip svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 2; }
       .btn-chip:active { background: var(--soft-2); }
-      /* My account › Display › Dark action buttons: the v6.5 slate fill + white label */
-      .btn-chip.dark { background: var(--slate); color: #fff; }
-      .btn-chip.dark:active { background: var(--ink-900); }
       /* external links (charity websites) */
       .ext { display: inline-flex; align-items: center; gap: 4px; color: var(--link-500); font-weight: 600; font-size: 14px; text-decoration: none; }
       .ext svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; }
@@ -298,7 +285,7 @@
       /* toggle */
       .toggle { width: 50px; height: 30px; border-radius: 15px; background: var(--soft-2); position: relative; flex: none; transition: background .2s; }
       .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: left .2s; }
-      .toggle[aria-checked="true"] { background: var(--info-500); }
+      .toggle[aria-checked="true"] { background: var(--info-500); } /* blue when on (was success green) */
       .toggle[aria-checked="true"]::after { left: 23px; }
 
       /* picker: a soft filled dropdown trigger that opens an options sheet (optional ‹ › arrows) */
@@ -469,7 +456,7 @@
       .away-row > svg { width: 18px; height: 18px; stroke: var(--ink-400); fill: none; stroke-width: 2; }
       .away-names { margin: 0; padding-bottom: 16px; border-bottom: 1px solid var(--line); font: 400 12px/16px var(--font-body); color: var(--ink-900); }
       .home-none { margin: 4px 0 0; font-size: 14px; color: var(--ink-400); padding-bottom: 14px; border-bottom: 1px solid var(--line); }
-      a.row, a.kv { color: inherit; text-decoration: none; } /* external-link rows (My account › Help, payslip KiwiSaver) look like the other rows */
+      a.row { color: inherit; text-decoration: none; } /* external-link rows (My account › Help) look like the other rows */
 
       /* ==========================================================================
          css/screens/timelogs.css
@@ -552,6 +539,37 @@
       @keyframes pulse { 50% { transform: scale(.94); opacity: .7; } }
 
       /* ==========================================================================
+         css/screens/new-hire.css
+         My account › New hire: message banner, collapsible "Account details" progress module, sticky Save / Submit bar.
+         ========================================================================== */
+      .banner.err { background: var(--danger-50); color: var(--danger-700); }
+      .banner > svg { width: 20px; height: 20px; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; align-self: flex-start; margin-top: 1px; }
+      .banner.info > svg { stroke: var(--info-700); }
+      .banner .review { font-size: 14px; font-weight: 600; color: var(--danger-700); text-decoration: underline; white-space: nowrap; }
+      /* progress module (REACT-751): section list with done / to-do / error icons, each a link to its section */
+      .nh-mod { margin-top: 18px; }
+      .nh-mod-h { display: flex; align-items: center; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-200); width: 100%; text-align: left; }
+      .nh-mod-h .main { flex: 1; min-width: 0; }
+      .nh-mod-h h2 { margin: 0; font: 700 18px/24px var(--font-display); letter-spacing: -.01em; }
+      .nh-mod-h .s { display: block; font-size: 13px; color: var(--ink-500); margin-top: 2px; }
+      .nh-mod-h .icon-btn svg { stroke-width: 2.4; }
+      .nh-steps { list-style: none; margin: 6px 0 0; padding: 0; }
+      .nh-steps li { position: relative; }
+      .nh-steps li + li::before { content: ""; position: absolute; left: 10px; top: -13px; height: 26px; width: 2px; background: var(--border-200); } /* connector between icons */
+      .nh-step { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 44px; padding: 4px 0; text-align: left; font-size: 15px; font-weight: 500; color: var(--link-500); position: relative; z-index: 1; }
+      .nh-ico { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--surface); }
+      .nh-ico svg { width: 14px; height: 14px; fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+      .nh-ico.done { background: var(--info-500); } .nh-ico.done svg { stroke: #fff; }
+      .nh-ico.todo { box-shadow: inset 0 0 0 1.5px var(--border-200); } .nh-ico.todo svg { stroke: var(--ink-300); stroke-width: 2.4; }
+      .nh-ico.err { background: var(--danger-500); } .nh-ico.err svg { stroke: #fff; width: 12px; height: 12px; }
+      .nh-hint { font-size: 13px; color: var(--ink-500); margin: 8px 0 0; line-height: 1.4; }
+      .nh-sec { scroll-margin-top: 70px; }
+      .nh-sec h2[tabindex="-1"]:focus { outline: none; } /* headings take focus after a step link, for screen readers; no ring */
+      .nh-sub { font-size: 15px; font-weight: 600; color: var(--ink-700); margin: 10px 0 0; }
+      /* sticky Save / Submit to employer bar (sits on the bottom nav, like the Timelogs bar) */
+      .sticky.nh-bar .btn { flex: 1; width: auto; padding: 0 12px; font-size: 15px; }
+
+      /* ==========================================================================
          css/states/errors.css
          Field errors, form errors, error toast.
          ========================================================================== */
@@ -586,9 +604,7 @@
       .sk-row { display: flex; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
       @keyframes sk { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
       /* submissions: busy "Sending…" button, then the sheet closes and a toast confirms */
-      .btn-chip .spin, .btn.secondary .spin { border-color: rgba(0,0,0,.15); border-top-color: currentColor; }
-      .btn-chip[aria-busy="true"] .spin { border-color: rgba(0,0,0,.15); border-top-color: var(--ink-900); }
-      .btn-chip.dark[aria-busy="true"] .spin { border-color: rgba(255,255,255,.3); border-top-color: #fff; }
+      .btn-chip .spin, .btn.secondary .spin, .btn.tertiary .spin { border-color: rgba(0,0,0,.15); border-top-color: currentColor; }
       .btn.primary[aria-busy="true"]:disabled { background: var(--ink-900); color: #fff; } /* busy ≠ disabled: stays dark while it waits */
       .btn.danger[aria-busy="true"]:disabled { background: var(--danger-500); color: #fff; }
       .toggle[aria-busy="true"] { opacity: .5; pointer-events: none; }
@@ -879,7 +895,7 @@
           { id: "d3", charity: "redcross", amt: 50, freq: "once", status: "paid", submitted: D(2026, 3, 20), paid: D(2026, 4, 1) },
           { id: "d4", charity: "starship", amt: 25, freq: "once", status: "paid", submitted: D(2026, 1, 28), paid: D(2026, 2, 4) },
         ],
-        twofa: false, faceid: true, notifPaid: true, chipDark: false, phoneFrame: true,
+        twofa: false, faceid: true, notifPaid: true,
         offline: false, skeleton: true, pinTries: 0, // loading skeletons always on (Prototype settings removed)
         details: { line1: "266 West Place", line2: "", suburb: "Riccarton", city: "Christchurch", post: "8024", phone: "", email: ME.email },
         locked: { name: ME.name, bank: "02-0500-0984667-00", ird: "025-213-993", taxcode: "M" },
@@ -913,9 +929,10 @@
       const balanceOf = (id) => (id === "annual" ? annualAvail() : id === "alt" || id === "sick" ? S.balances[id] : null);
       // one line per balance, as on the live Leave Balances table: annual split into Entitled / Accrued (days)
       const balRows = () => [["annual", "Annual leave – Entitled", S.balances.annual.entitled], ["annual", "Annual leave – Accrued", S.balances.annual.accrued], ["alt", "Alternative holiday", S.balances.alt], ["sick", "Sick leave", S.balances.sick]];
-      const KS_URL = "https://www.ird.govt.nz/kiwisaver"; // payslip KiwiSaver lines link here
       const addrLines = () => { const d = S.details; return [d.line1, d.line2, d.suburb, `${d.city} ${d.post}`].filter(Boolean); };
       const taxYearStart = (d) => (d >= D(d.getFullYear(), 4, 1) ? D(d.getFullYear(), 4, 1) : D(d.getFullYear() - 1, 4, 1));
+      // approved / paid leave that starts inside a pay's period (shown as its own payment line, linked to the request)
+      const leaveInPay = (p) => S.requests.filter((r) => (r.status === "closed" || r.status === "approved") && r.start >= p.start && r.start <= p.end);
       const unitFmt = (days) => `${num(days)} days`;
       const hrsDays = (days) => `${num(days * HRS_PER_DAY)} hours · ${num(days)} days`;
       const LAST_PAY_END = D(2026, 5, 24); // balances are "as at close of last pay" (27 May pay, period to Sun 24 May)
@@ -969,7 +986,7 @@
       }
       // filter dropdown: a pill that opens an options sheet; pressed when it narrows the list
       // header action button: icon + label (replaces bare icon buttons / text links on top-level screens)
-      const headBtn = (icon, label, act, data = "") => `<button class="btn-chip${S.chipDark ? " dark" : ""}" data-act="${act}" ${data}>${ico(icon)}${label}</button>`;
+      const headBtn = (icon, label, act, data = "") => `<button class="btn-chip" data-act="${act}" ${data}>${ico(icon)}${label}</button>`;
       const filterDrop = (label, act, active) => `<button class="pill drop" aria-pressed="${!!active}" data-act="${act}" aria-haspopup="dialog">${label}${ico("down")}</button>`;
       const emptyState = (icon, title, text, cta = "", sm) => `<div class="empty-state ${sm ? "sm" : ""}">${ILL[icon] ? `<div class="ei ill"><img src="${ILL[icon]}" alt=""></div>` : `<div class="ei">${ico(icon)}</div>`}<h3>${title}</h3><p>${text}</p>${cta}</div>`;
       const toggleBtn = (on, act, label) => `<button class="toggle" role="switch" aria-checked="${on}" data-act="${act}" aria-label="${label}"></button>`;
@@ -1032,12 +1049,10 @@
         } else if (S.payTab === "my") {
           const p = PAYS[S.payIdx];
           const open = (k) => S.payOpen.has(k);
-          const pct = (x) => Math.round((x / p.gross) * 100);
-          const erGross = r2(p.gross * 0.03), erNet = r2(erGross * 0.895); // employer KiwiSaver after ESCT (10.5%), as on the live payslip
-          // linked payslip lines (as on the live payslip): open an external page in the browser
-          const extLine = (k, v, url, sub = "") => `<a class="kv go" href="${url}" target="_blank" rel="noopener" aria-label="${k} (opens your browser)"><span class="k">${k}${sub ? `<span class="sub">${sub}</span>` : ""}</span><span class="v">${v}${ico("ext")}</span></a>`;
-          // year to date: every pay from the start of this pay's tax year (1 Apr) up to this pay
-          const ytd = PAYS.filter((x) => x.date >= taxYearStart(p.date) && x.date <= p.date).reduce((a, x) => ({ gross: a.gross + x.gross, paye: a.paye + x.paye, ks: a.ks + x.ks }), { gross: 0, paye: 0, ks: 0 });
+          const lv = leaveInPay(p).map((r) => ({ r, h: r.hrs || reqDays(r) * HRS_PER_DAY })), lvH = lv.reduce((a, x) => a + x.h, 0);
+          const ytd = PAYS.filter((x) => x.date >= taxYearStart(p.date) && x.date <= p.date).reduce((a, x) => ({ gross: a.gross + x.gross, paye: a.paye + x.paye, ks: a.ks + x.ks, net: a.net + x.net }), { gross: 0, paye: 0, ks: 0, net: 0 });
+          const kv = (k, v, sub = "") => `<div class="kv"><span class="k">${k}${sub ? `<span class="sub">${sub}</span>` : ""}</span><span class="v">${v}</span></div>`;
+          const goLine = (label, attrs) => `<button class="kv go" ${attrs}><span class="k">${label}</span><span class="v">${ico("chev")}</span></button>`;
           body = `
             ${picker({ value: fd(p.date, { dow: true, y: true }), act: "payPicker" })}
             <div class="hero"><div class="lbl">Take-home pay</div><div class="amt">${money(p.net)}</div><div class="paid">Paid to 02-0500-0984667-00 on ${fd(p.date, { y: true })}</div></div>
@@ -1046,28 +1061,30 @@
             </div>
             <div class="list" style="margin-top:10px">
               ${expander("pays", "Payments", money(p.gross), open("pays"), `
-                <div class="kv"><span class="k">${num(p.ord)} hrs Ordinary time<span class="sub">@ $48.00</span></span><span class="v">${money(p.ord * 48)}</span></div>
+                <div class="kv"><span class="k">${num(p.ord - lvH)} hrs Ordinary time<span class="sub">@ $48.00</span></span><span class="v">${money((p.ord - lvH) * 48)}</span></div>
+                ${lv.map(({ r, h }) => `<button class="kv go" data-act="openReq" data-id="${r.id}"><span class="k">${typeName(r.type)} (${range(r.start, r.end)})<span class="sub">${num(h)} hrs @ $48.00</span></span><span class="v">${money(h * 48)}${ico("chev")}</span></button>`).join("")}
                 ${p.hol ? `<div class="kv"><span class="k">8.00 hrs Public holiday (not worked)<span class="sub">1.00 day @ $56.01</span></span><span class="v">${money(p.hol)}</span></div>` : ""}
                 <div class="kv total"><span class="k">Total payments</span><span class="v">${money(p.gross)}</span></div>`)}
               ${expander("deds", "Deductions", money(-(p.paye + p.ks)), open("deds"), `
                 <div class="kv"><span class="k">PAYE (tax code M)<span class="sub">to IRD 025-213-993</span></span><span class="v">${money(p.paye)}</span></div>
-                ${extLine("KiwiSaver employee 6%", money(p.ks), KS_URL)}
+                <div class="kv"><span class="k">KiwiSaver employee 6%</span><span class="v">${money(p.ks)}</span></div>
                 <div class="kv total"><span class="k">Total deductions</span><span class="v">${money(p.paye + p.ks)}</span></div>`)}
-              ${expander("other", "Other benefits", money(erNet), open("other"), `
-                ${extLine("KiwiSaver employer contribution 3%", money(erNet), KS_URL, `${money(erGross)} gross, less ESCT`)}`)}
               ${expander("emp", "Employee details", "", open("emp"), `
                 <div class="kv"><span class="k">Name</span><span class="v">${ME.name}</span></div>
+                <div class="kv"><span class="k">Address</span><span class="v">${addrLines().join("<br>")}</span></div>
                 <div class="kv"><span class="k">Employer</span><span class="v">${ME.employer}</span></div>
                 <div class="kv"><span class="k">Pay period</span><span class="v">${fd(p.start)} – ${fd(p.end, { y: true })}</span></div>
                 <div class="kv"><span class="k">IRD number</span><span class="v">025-213-993</span></div>
                 <div class="kv"><span class="k">Tax code</span><span class="v">M</span></div>`)}
               ${expander("ytd", "Year to date", "", open("ytd"), `
-                <div class="kv"><span class="k">Taxable earnings<span class="sub">${fd(taxYearStart(p.date))} – ${fd(p.date, { y: true })}</span></span><span class="v">${money(ytd.gross)}</span></div>
-                <div class="kv"><span class="k">PAYE</span><span class="v">${money(ytd.paye)}</span></div>
-                <div class="kv"><span class="k">KiwiSaver deductions</span><span class="v">${money(ytd.ks)}</span></div>
-                <div class="kv"><span class="k">KiwiSaver employer contributions</span><span class="v">${money(r2(ytd.gross * 0.03))}</span></div>`)}
+                <p class="small muted" style="margin:2px 0 4px">${fd(taxYearStart(p.date), { y: true })} to ${fd(p.date, { y: true })}</p>
+                ${kv("Gross earnings", money(ytd.gross))}${kv("PAYE", money(ytd.paye))}${kv("KiwiSaver employee", money(ytd.ks))}
+                <div class="kv total"><span class="k">Take-home pay</span><span class="v">${money(ytd.net)}</span></div>
+                ${goLine("View tax summary", `data-act="payTaxGo" data-i="${S.payIdx}"`)}`)}
               ${expander("lbal", "Leave balances", "", open("lbal"), `
-                ${balRows().map(([, t, d], i) => `<div class="kv"><span class="k">${t}${i ? "" : `<span class="sub">As at ${fd(p.end, { y: true })}</span>`}</span><span class="v">${num(d * HRS_PER_DAY)} hrs<span class="sub">${num(d)} days</span></span></div>`).join("")}`)}
+                <p class="small muted" style="margin:2px 0 4px">As at ${fd(p.end, { y: true })}</p>
+                ${balRows().map(([, t, d]) => kv(t, `${num(d * HRS_PER_DAY)} hrs<span class="sub">${num(d)} days</span>`)).join("")}
+                ${goLine("View leave balances", `data-act="homeLeaveGo" data-v="balances"`)}`)}
             </div>`;
         } else {
           const list = payFilter(S.payRange);
@@ -1104,7 +1121,7 @@
         } else if (S.leaveTab === "projected") {
           body = projectedView();
         } else {
-          body = sec("Leave types") + `<div class="list">${balRows().map(([id, t, d]) => row({ t, s: hrsDays(d), act: "balDetail", data: `data-v="${id}"` })).join("")}</div>`
+          body = sec("Leave types", `<span class="tot">As at ${fd(LAST_PAY_END)}</span>`) + `<div class="list">${balRows().map(([id, t, d]) => row({ t, v: `${num(d * HRS_PER_DAY)} hrs`, vs: `${num(d)} days`, act: "balDetail", data: `data-v="${id}"`, cls: "tnum" })).join("")}</div>`
             + (S.empty ? `<p class="small muted" style="margin:10px 0 0">New starters build up annual leave from their first pay. Sick leave starts after 6 months.</p>` : "")
             + `<div class="list" style="margin-top:12px">${row({ t: "Learn more about how leave is displayed", cls: "link", act: "leaveInfo", lead: `<span class="ico">${ico("info")}</span>` })}</div>`;
         }
@@ -1209,7 +1226,7 @@
       function scrTax() {
         const t = TAXSUMS[S.taxIdx];
         if (!t) return `<div class="page">${topHead("Tax summary")}${emptyState("doc", "No tax summary yet", "Your earnings, tax and KiwiSaver add up here from your first pay.")}</div>`;
-        const deds = taxDeds(t);
+        const deds = taxDeds(t), esct = r2(t.employer * 0.105); // ESCT at 10.5% of the employer contribution
         return `<div class="page">${topHead("Tax summary", headBtn("dl", "Download", "downloadTax"))}
           ${picker({ value: fd(t.to, { dow: true, y: true }), meta: t.ytd ? "Year to date" : "Full year", act: "taxPicker" })}
           <div class="stats"><div><div class="l">Taxable earnings</div><div class="n">${money(t.taxable)}</div></div><div><div class="l">Total deductions</div><div class="n">${money(deds)}</div></div></div>
@@ -1219,9 +1236,18 @@
             <div class="kv"><span class="k">KiwiSaver employee (6%)</span><span class="v">${money(t.ks)}</span></div>
             <div class="kv"><span class="k">Donation tax credits</span><span class="v">${money(t.credits)}</span></div>
             <div class="kv total"><span class="k">Total deductions</span><span class="v">${money(deds)}</span></div></div>
-          ${sec("Superannuation subsidies")}<div class="list"><div class="kv"><span class="k">KiwiSaver employer (3%)</span><span class="v">${money(t.employer)}</span></div></div>
+          ${sec("Superannuation subsidies")}<div class="list">
+            <div class="kv"><span class="k">Employer superannuation contribution tax (ESCT)</span><span class="v">${money(esct)}</span></div>
+            <div class="kv"><span class="k">Superannuation subsidy (net)</span><span class="v">${money(r2(t.employer - esct))}</span></div>
+            <div class="kv total"><span class="k">KiwiSaver employer 3% (gross)</span><span class="v">${money(t.employer)}</span></div></div>
           ${sec("Additional totals")}<div class="list"><div class="kv"><span class="k">Earner levy liable</span><span class="v">${money(t.taxable)}</span></div></div>
-          ${sec("Employee details")}<div class="list"><div class="kv"><span class="k">Name</span><span class="v">${ME.name}</span></div><div class="kv"><span class="k">Address</span><span class="v">${addrLines().join("<br>")}</span></div><div class="kv"><span class="k">IRD number</span><span class="v">025-213-993</span></div><div class="kv"><span class="k">Tax code</span><span class="v">M</span></div><div class="kv"><span class="k">Employer</span><span class="v">${ME.employer}</span></div></div>
+          ${sec("Employee")}<div class="list">
+            <div class="kv"><span class="k">Name</span><span class="v">${ME.name}</span></div>
+            <div class="kv"><span class="k">Address</span><span class="v">${addrLines().join("<br>")}</span></div>
+            <div class="kv"><span class="k">IRD number</span><span class="v">025-213-993</span></div>
+            <div class="kv"><span class="k">Tax code</span><span class="v">M</span></div>
+            <div class="kv"><span class="k">Employer</span><span class="v">${ME.employer}</span></div>
+            <div class="kv"><span class="k">Period</span><span class="v">${fd(t.from, { y: true })} to ${fd(t.to, { y: true })}</span></div></div>
         </div>`;
       }
 
@@ -1249,7 +1275,7 @@
 
       // ==========================================================================
       // js/screens/account.js
-      // My account and its sub-pages (password, app authentication, details, sign-ins, privacy).
+      // My account and its sub-pages (password, app authentication, details, sign-ins, privacy). New hire is in js/screens/new-hire.js.
       // ==========================================================================
       function scrAccount() {
         // same list style as the rest of the app (section header + inset hairlines), no grey blocks
@@ -1260,10 +1286,9 @@
             + row({ t: "Two-factor authentication", chipH: S.twofa ? chip("ok", "On") : chip("nudge", "Turn on"), go: "account/2fa" })
             + row({ t: "Lock app now", act: "lockNow" }) // Figma shot: a row again (was the v6.5 Lock app switch)
             + row({ t: "Sign-in activity", go: "account/activity" }))}
-          ${g("Profile", row({ t: "Personal details", go: "account/details" })
+          ${g("Profile", row({ t: "New hire", chipH: nhChip(), go: "account/newhire" })
+            + row({ t: "Personal details", go: "account/details" })
             + `<div class="row"><span class="main"><span class="t">Email me when I've been paid</span></span>${toggleBtn(S.notifPaid, "notif", "Payday email")}</div>`)}
-          ${g("Display", `<div class="row"><span class="main"><span class="t">Dark action buttons</span><span class="s">The buttons at the top of each page</span></span>${toggleBtn(S.chipDark, "chipDark", "Dark action buttons")}</div>`
-            + `<div class="row"><span class="main"><span class="t">Phone frame</span><span class="s">The iPhone border around the screen</span></span>${toggleBtn(S.phoneFrame, "phoneFrame", "Phone frame")}</div>`)}
           ${g("About", `<a class="row" href="https://www.ipayroll.co.nz/help" target="_blank" rel="noopener" aria-label="Help (opens your browser)"><span class="main"><span class="t">Help</span></span>${ico("ext", "chev")}</a>`
             + row({ t: "Privacy policy", go: "account/privacy" }) + row({ t: "Version", v: "2.2.34", chev: false, tag: "div" }))}
           ${g("", row({ t: "Sign out", cls: "danger", act: "signOut", chev: false }))}
@@ -1332,6 +1357,109 @@
         </div>`;
       }
 
+      // ==========================================================================
+      // js/screens/new-hire.js
+      // My account › New hire (REACT-751 "Progress signifier", NZ): the new employee fills in their details, sees which
+      // sections are done, then submits them to the employer. Submit stays disabled until every section is complete.
+      // ==========================================================================
+      // starts part-done (like the designer's shots): Personal + Additional contact complete, Bank + Tax still to do
+      const NH = {
+        open: true, submitted: false, msg: "info", errs: {}, // msg: "info" | "error" | "success"
+        f: { first: "Bruce", preferred: "", surname: "Wayne", line1: S.details.line1, line2: S.details.line2, suburb: S.details.suburb, city: S.details.city, post: S.details.post,
+          country: "New Zealand", email: ME.email, phone: "021 555 0192", gender: "Male", dob: "1985-02-19",
+          bank: "", ird: "",
+          cFirst: "Alfred", cSurname: "Pennyworth", cPhone: "021 555 0144", cRel: "Family friend", cEmail: "", cAddr: "" },
+      };
+      // NZ sections in the ticket's order. `req` = fields that must be filled ("dirty") for the section to count as done.
+      const NH_SECTIONS = [
+        { id: "personal", title: "Personal details", req: ["surname", "line1", "city", "post", "country", "email", "phone", "gender"],
+          keys: ["first", "preferred", "surname", "line1", "line2", "suburb", "city", "post", "country", "email", "phone", "gender", "dob"] },
+        { id: "bank", title: "Bank details", req: ["bank"], keys: ["bank"] },
+        { id: "tax", title: "Tax details", req: ["ird"], keys: ["ird"] },
+        { id: "contact", title: "Additional contact details", req: ["cFirst", "cSurname", "cPhone", "cRel"], keys: ["cFirst", "cSurname", "cPhone", "cRel", "cEmail", "cAddr"] },
+      ];
+      const nhStatus = (s) => (s.keys.some((k) => NH.errs[k]) ? "err" : s.req.every((k) => String(NH.f[k] || "").trim()) ? "done" : "todo");
+      const nhDone = () => NH_SECTIONS.filter((s) => nhStatus(s) === "done").length;
+      const nhComplete = () => nhDone() === NH_SECTIONS.length;
+      const nhChip = () => (NH.submitted ? chip("ok", "Submitted") : nhComplete() ? chip("ok", "Ready to submit") : chip("nudge", `${nhDone()} of ${NH_SECTIONS.length} done`));
+
+      // message box: welcome (info) → "N items need your attention" (error) → "submitted" (success)
+      function nhMsg() {
+        const n = Object.keys(NH.errs).length, emp = esc(ME.employer), x = `<button class="x" data-act="nhMsgX" aria-label="Dismiss">${ico("close")}</button>`;
+        if (NH.msg === "error" && n) return `<div class="banner err" role="alert">${ico("alert")}<div class="main"><b>${n} ${n === 1 ? "item needs" : "items need"} your attention</b>Fix the highlighted fields, then save again.</div><button class="review" data-act="nhReview">Review</button>${x}</div>`;
+        if (NH.msg === "success") return `<div class="banner ok" role="status">${ico("check")}<div class="main"><b>Details submitted</b>${emp} has been told you've finished entering your details.</div>${x}</div>`;
+        return `<div class="banner info">${ico("info")}<div class="main">${NH.submitted
+          ? `<b>Details submitted</b>You've sent your details to ${emp}. You can still update them here.`
+          : `<b>Welcome to ${emp}</b>Fill in your details below, then submit them to your employer.`}</div></div>`;
+      }
+      // "Account details" module: collapsible list of sections, each with a done / to-do / error icon, linking to its section
+      function nhProgress() {
+        const done = nhDone(), n = NH_SECTIONS.length, SAY = { done: "complete", todo: "not complete yet", err: "needs attention" };
+        const steps = NH_SECTIONS.map((s) => { const st = nhStatus(s);
+          return `<li><button class="nh-step" data-act="nhJump" data-v="${s.id}" aria-label="${s.title}, ${SAY[st]}"><span class="nh-ico ${st}">${ico(st === "err" ? "close" : "check")}</span>${s.title}</button></li>`; }).join("");
+        const hint = NH.submitted ? "" : `<p class="nh-hint">${done === n ? "Every section is complete. You can now submit your details to your employer." : "Complete every section to submit your details to your employer."}</p>`;
+        return `<div class="nh-mod-h"><span class="main"><h2>Account details</h2><span class="s">${done} of ${n} sections complete</span></span>
+            <button class="icon-btn" data-act="nhToggle" aria-expanded="${NH.open}" aria-controls="nh-steps" aria-label="${NH.open ? "Hide" : "Show"} sections">${ico(NH.open ? "up" : "down")}</button></div>
+          ${NH.open ? `<ol class="nh-steps" id="nh-steps">${steps}</ol>${hint}` : ""}`;
+      }
+      // a form field bound to NH.f[key]; type "secret" = masked with a show/hide eye (IRD number)
+      function nhField(key, label, { opt, type = "text", mode, ph, auto } = {}) {
+        const e = NH.errs[key], attrs = `id="nh-${key}" data-in="nh:${key}" value="${esc(NH.f[key])}" ${mode ? `inputmode="${mode}"` : ""} ${ph ? `placeholder="${ph}"` : ""} autocomplete="${auto || "off"}"`;
+        const input = type === "secret"
+          ? `<div class="input"><input type="password" ${attrs} /><button data-act="eye" aria-label="Show ${label}">${ico("eye", "eye")}</button></div>`
+          : `<input class="input" type="${type}" ${attrs} />`;
+        return `<div class="field ${e ? "err" : ""}"><label for="nh-${key}">${label}${opt ? ' <span class="opt">(optional)</span>' : ""}</label>${input}${e ? `<div class="err-msg" role="alert">${ico("alert")}${e}</div>` : ""}</div>`;
+      }
+      function scrNewHire() {
+        const f = nhField;
+        return `<div class="page has-sticky">${subHead("New hire")}
+          <div id="nh-msg">${nhMsg()}</div>
+          <div class="nh-mod" id="nh-mod">${nhProgress()}</div>
+          <section class="nh-sec" id="nh-sec-personal">${sec("Personal details")}
+            ${f("first", "Legal first name(s)", { auto: "given-name" })}${f("preferred", "Preferred name", { opt: true })}${f("surname", "Surname", { auto: "family-name" })}
+            ${f("line1", "Address 1", { auto: "address-line1" })}${f("line2", "Address 2", { opt: true, auto: "address-line2" })}${f("suburb", "Suburb", { opt: true })}
+            <div class="row2">${f("city", "City", { auto: "address-level2" })}${f("post", "Post code", { mode: "numeric", auto: "postal-code" })}</div>
+            ${picker({ value: NH.f.country || "Choose…", act: "nhCountry", label: "Country" })}
+            ${f("email", "Email", { type: "email", auto: "email" })}${f("phone", "Phone number", { type: "tel", auto: "tel" })}
+            ${picker({ value: NH.f.gender || "Choose…", act: "nhGender", label: "Gender" })}
+            ${f("dob", "Date of birth", { opt: true, type: "date", auto: "bday" })}</section>
+          <section class="nh-sec" id="nh-sec-bank">${sec("Bank details")}${f("bank", "Bank account", { mode: "numeric", ph: "00-0000-0000000-00" })}</section>
+          <section class="nh-sec" id="nh-sec-tax">${sec("Tax details")}${f("ird", "IRD number", { type: "secret", mode: "numeric", ph: "000-000-000" })}</section>
+          <section class="nh-sec" id="nh-sec-contact">${sec("Additional contact details")}<p class="nh-sub">Emergency contact</p>
+            <div class="row2">${f("cFirst", "First name")}${f("cSurname", "Surname")}</div>
+            ${f("cPhone", "Phone number", { type: "tel" })}${f("cRel", "Relationship")}${f("cEmail", "Email", { opt: true, type: "email" })}${f("cAddr", "Address", { opt: true })}</section>
+        </div>`;
+      }
+      // Save + Submit to employer, pinned above the bottom nav. Submit goes once the details are submitted.
+      const stickyNewHire = () => `<div class="sticky nh-bar"><button class="btn tertiary" data-act="nhSave">Save</button>${NH.submitted ? "" : `<button class="btn primary" id="nh-submit" data-act="nhSubmit" ${nhComplete() ? "" : "disabled"}>Submit to employer</button>`}</div>`;
+      // repaint just the progress module (and the message box) while typing, so focus stays in the field
+      function paintNh(msgToo) {
+        const m = $("#nh-mod"); if (!m) return;
+        m.innerHTML = nhProgress();
+        if (msgToo) $("#nh-msg").innerHTML = nhMsg();
+        const b = $("#nh-submit"); if (b) b.disabled = !nhComplete();
+      }
+      // format checks on filled-in fields. Empty required fields aren't errors: they just keep their section "to do".
+      function nhValidate() {
+        const v = (k) => String(NH.f[k] || "").trim(), errs = {};
+        const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, phoneOk = (s) => /^(\+?64|0)[2-9]\d{7,9}$/.test(s.replace(/[\s()-]/g, ""));
+        if (v("post") && !/^\d{4}$/.test(v("post"))) errs.post = "NZ postcodes are 4 digits";
+        if (v("email") && !EMAIL.test(v("email"))) errs.email = "Enter a valid email address, like name@example.com";
+        if (v("phone") && !phoneOk(v("phone"))) errs.phone = "Enter a NZ phone number, like 021 123 4567";
+        if (v("bank") && !/^\d{2}-?\d{4}-?\d{7}-?\d{2,3}$/.test(v("bank"))) errs.bank = "Use the format 00-0000-0000000-00";
+        if (v("ird") && !/^\d{2,3}-?\d{3}-?\d{3}$/.test(v("ird"))) errs.ird = "IRD numbers are 8 or 9 digits";
+        if (v("cPhone") && !phoneOk(v("cPhone"))) errs.cPhone = "Enter a NZ phone number, like 021 123 4567";
+        if (v("cEmail") && !EMAIL.test(v("cEmail"))) errs.cEmail = "Enter a valid email address, like name@example.com";
+        return errs;
+      }
+      // scroll the page so `el` sits just under the pinned sub-page header
+      function nhScrollTo(el) {
+        if (!el) return; const head = $(".sub-head", view)?.offsetHeight || 0;
+        view.scrollTo({ top: Math.max(0, el.offsetTop - head - 12), behavior: reduced() ? "auto" : "smooth" });
+      }
+      // validation failed: show the errors and the red message box at the top
+      function nhShowErrs() { NH.msg = "error"; render(); view.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }); }
+
       const COMMON = ["password", "password1", "12345678", "qwerty123", "ipayroll1", "letmein123"];
       function pwChecks() {
         const cur = $("#pw0")?.value || "", np = $("#pw1")?.value || "", cf = $("#pw2")?.value || "";
@@ -1350,7 +1478,8 @@
       // Routes -> screen functions, go(), render(), skeleton while a screen loads.
       // ==========================================================================
       const SCREENS = { home: scrHome, payslips: scrPayslips, leave: scrLeave, timelogs: scrTimelogs, tax: scrTax, donate: scrDonate, account: scrAccount,
-        "account/password": scrPassword, "account/2fa": scr2fa, "account/details": scrDetails, "account/activity": scrActivity, "account/privacy": scrPrivacy };
+        "account/password": scrPassword, "account/2fa": scr2fa, "account/details": scrDetails, "account/activity": scrActivity, "account/privacy": scrPrivacy,
+        "account/newhire": scrNewHire };
       const view = $("#view"), layer = $("#layer"), auth = $("#auth");
 
       let goT;
@@ -1367,7 +1496,6 @@
       }
       function paintChrome() {
         const root = S.route.split("/")[0];
-        $("#phone").classList.toggle("no-frame", !S.phoneFrame);
         $(".screen").classList.toggle("on-account", root === "account"); // no profile icon on the profile screens
         $$(".nav-item").forEach((b) => (b.dataset.nav === root ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current")));
         const dots = { timelogs: periodStats(PERIODS[1]).drafts > 0 }; // no leave drafts, so no Leave dot
@@ -1378,7 +1506,7 @@
         const st = view.scrollTop;
         view.innerHTML = SCREENS[S.route]();
         const hadSticky = !!$("#sticky-slot .sticky");
-        $("#sticky-slot").innerHTML = S.route === "timelogs" ? stickyTimelogs() : "";
+        $("#sticky-slot").innerHTML = S.route === "timelogs" ? stickyTimelogs() : S.route === "account/newhire" ? stickyNewHire() : "";
         if (!hadSticky) animIn($("#sticky-slot .sticky"), "enter");
         const stk = $("#sticky-slot .sticky"); if (stk) stk.style.bottom = $(".bottom-nav").offsetHeight + "px"; // sit on the nav (no gap)
         paintChrome();
@@ -1408,7 +1536,7 @@
         t.querySelector(".t-ico").innerHTML = ico(kind === "err" ? "alert" : kind === "info" ? "info" : "check");
         const foot = SH && $(".sheet.show .sheet-foot", layer); t.style.bottom = foot ? foot.offsetHeight + 10 + "px" : ""; // stay above an open sheet's buttons
         const b = t.querySelector("button"); b.hidden = !undo; b.textContent = label; b.onclick = () => { t.classList.remove("show"); undo(); };
-        t.classList.toggle("high", S.route === "timelogs" && periodStats(PERIODS[S.periodIdx]).drafts > 0 && !SH);
+        t.classList.toggle("high", ((S.route === "timelogs" && periodStats(PERIODS[S.periodIdx]).drafts > 0) || S.route === "account/newhire") && !SH); // clear the sticky bar
         t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), undo ? 6000 : 4000);
       }
 
@@ -1552,7 +1680,8 @@
         const days = rqDays(), label = RQ.start ? (RQ.hrs && RQ.hrs < HRS_PER_DAY * days ? `${num(RQ.hrs)} hrs` : `${num(days, days % 1 ? 2 : 0)} day${days === 1 ? "" : "s"}`) : "";
         const errs = rqProblems(end, days, after);
         return { title: RQ.id ? "Edit leave request" : "Request leave", tall: true,
-          body: `${picker({ value: typeName(RQ.type), meta: typeMeta(RQ.type), act: "rqTypePicker", label: "Leave type" })}
+          body: `${picker({ value: typeName(RQ.type), act: "rqTypePicker", label: "Leave type" })}
+            ${bal != null ? `<p class="small muted tnum" style="margin:8px 0 0">${typeName(RQ.type)} balance: <b style="color:var(--ink-900)">${num(bal * HRS_PER_DAY)} hrs · ${num(bal)} days</b></p>` : ""}
             <div class="cal-head"><button class="icon-btn plain" data-act="rqMonth" data-v="-1" aria-label="Previous month">${ico("back")}</button><b>${MONTH[mo]} ${y}</b><button class="icon-btn plain" data-act="rqMonth" data-v="1" aria-label="Next month">${ico("chev")}</button></div>
             <div class="cal">${cells}</div>
             <p class="small muted" style="margin:6px 0 0">${RQ.start ? (RQ.end ? "Tap a new first day to start again." : "Tap the last day, or submit for one day.") : "Tap your first day off."}</p>
@@ -1811,11 +1940,10 @@
         // Home (Dashboard v3)
         payReveal: () => { S.payShown = !S.payShown; render(); },
         homeLeaveGo: (el) => { S.leaveTab = el.dataset.v; go("leave"); },
+        payTaxGo: (el) => { const d = PAYS[+el.dataset.i].date; const i = TAXSUMS.findIndex((t) => d >= t.from && d <= t.to); S.taxIdx = i < 0 ? 0 : i; go("tax"); },
         homeBannerX: () => { S.dismissed.add("2fa"); render(); },
 
         notif: () => { S.notifPaid = !S.notifPaid; render(); },
-        chipDark: () => { S.chipDark = !S.chipDark; render(); },
-        phoneFrame: () => { S.phoneFrame = !S.phoneFrame; render(); },
         lockNow: () => showLock(),
         signOut: () => { closeSheet(true); showLogin(); },
         eye: (el) => { const inp = el.parentElement.querySelector("input"); const show = inp.type === "password"; inp.type = show ? "text" : "password"; el.innerHTML = ico(show ? "eyeoff" : "eye", "eye"); },
@@ -1832,6 +1960,19 @@
         changeReq: (el) => changeReq(el.dataset.v),
         crCodePicker: () => pickOptions({ title: "Tax code", cur: CRF.code, groups: [["", TAX_CODES.map(([c, d]) => ({ id: c, t: c, s: d }))]], onPick: (v) => { CRF.code = v; } }),
         sendReq: (el) => submitThen(el, () => "Sent to your payroll administrator"),
+
+        // New hire (My account › New hire)
+        nhToggle: () => { NH.open = !NH.open; paintNh(); $('[data-act="nhToggle"]', view)?.focus(); },
+        nhJump: (el) => { const s = $("#nh-sec-" + el.dataset.v); nhScrollTo(s); const h = s && $("h2", s); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } },
+        nhCountry: () => pickOptions({ title: "Country", cur: NH.f.country, groups: [["", ["New Zealand", "Australia", "Other"].map((c) => ({ id: c, t: c }))]], onPick: (v) => { NH.f.country = v; render(); } }),
+        nhGender: () => pickOptions({ title: "Gender", cur: NH.f.gender, groups: [["", ["Female", "Male", "Another gender", "Prefer not to say"].map((g) => ({ id: g, t: g }))]], onPick: (v) => { NH.f.gender = v; render(); } }),
+        nhSave: (el) => { NH.errs = nhValidate(); if (Object.keys(NH.errs).length) return nhShowErrs();
+          busyThen(el, "Saving…", () => { NH.msg = "info"; render(); toast("Details saved"); }); },
+        nhSubmit: () => { NH.errs = nhValidate(); if (Object.keys(NH.errs).length) return nhShowErrs();
+          openDialog({ title: "Submit your details?", text: `${esc(ME.employer)} will be told you've finished entering your details. You can still update them after.`, ok: "Submit",
+            onOk: () => { NH.submitted = true; NH.msg = "success"; render(); view.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" }); toast(`Sent to ${ME.employer}`); } }); },
+        nhReview: () => { const f = $(".field.err", view); if (!f) return; nhScrollTo(f); $("input, button", f)?.focus({ preventScroll: true }); },
+        nhMsgX: () => { NH.msg = "info"; $("#nh-msg").innerHTML = nhMsg(); },
 
         // auth
         faceLogin: () => faceAnim(enterApp),
@@ -1920,6 +2061,10 @@
         if (k === "tlNote") TL.note = el.value;
         if (k === "cr1") CRF.v1 = el.value;
         if (k === "crNote") CRF.note = el.value;
+        // New hire: keep the value, clear that field's error, update the section icons + Submit as you type
+        if (k.startsWith("nh:")) { const key = k.slice(3), had = !!NH.errs[key]; NH.f[key] = el.value;
+          if (had) { delete NH.errs[key]; if (NH.msg === "error" && !Object.keys(NH.errs).length) NH.msg = "info"; }
+          paintNh(had); }
         if (k === "dgQ") { DG.q = el.value; $("#dg-list").innerHTML = dgList(); }
         if (k === "dgAmt") { DG.amt = parseFloat(el.value.replace(/[^0-9.]/g, "")) || 0; DG.other = !isPreset(); el.style.width = amtWidth(el.value); $("#dg-credit").innerHTML = dgCredit(); const g = $("#dg-go"); g.textContent = dgCta(); g.disabled = !(DG.amt > 0); $$('[data-act="dgPreset"]').forEach((b) => b.setAttribute("aria-pressed", +b.dataset.v === DG.amt)); $('[data-act="dgOther"]')?.setAttribute("aria-pressed", DG.other); }
         if (k === "dgContact") DG.contact = el.checked;
@@ -2036,6 +2181,7 @@
             <div class="kv"><span class="k">Add time</span><span class="v">End before start, or over 16 hrs</span></div>
             <div class="kv"><span class="k">Donate</span><span class="v">$0.50 or $2,000</span></div>
             <div class="kv"><span class="k">Personal details</span><span class="v">Postcode 80, bad email, phone 123</span></div>
+            <div class="kv"><span class="k">New hire</span><span class="v">Postcode 80, bank 1234, IRD 12</span></div>
             <div class="kv"><span class="k">Bank change</span><span class="v">Any number not like 00-0000-0000000-00</span></div>
             <div class="kv"><span class="k">Password</span><span class="v">Current password under 6 characters</span></div>
             <div class="kv"><span class="k">Two-factor</span><span class="v">Code 000000</span></div>
@@ -2102,7 +2248,8 @@
       // anything that sends data fails politely while "offline"
       const NEEDS_NET = { rqSubmit: "send your leave request", tlSave: "save your time", approve: "send your timelogs",
         dgSave: "set up the donation", saveDetail: "save your details", sendReq: "send the request", savePw: "change your password", verify2fa: "turn on two-factor",
-        selDownload: "download payslips", downloadPay: "download the payslip", downloadTax: "download the summary", copyDay: "copy the entries" };
+        selDownload: "download payslips", downloadPay: "download the payslip", downloadTax: "download the summary", copyDay: "copy the entries",
+        nhSave: "save your details", nhSubmit: "submit your details" };
       for (const [k, label] of Object.entries(NEEDS_NET)) {
         const fn = ACT[k];
         ACT[k] = (el, e) => { if (S.offline) { toast(`Couldn't ${label} — you're offline`, () => ACT[k](el, e), "Retry", "err"); return; } return fn(el, e); };
